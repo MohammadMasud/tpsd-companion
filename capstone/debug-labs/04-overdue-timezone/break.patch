@@ -1,0 +1,24 @@
+diff --git a/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java b/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java
+index 1d2d7be..3acbd6b 100644
+--- a/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java
++++ b/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java
+@@ -13,6 +13,7 @@ import com.tpsd.taskmanager.task.repository.TaskRepository;
+ import java.time.Clock;
+ import java.time.Instant;
+ import java.time.LocalDate;
++import java.time.ZoneOffset;
+ import java.util.EnumMap;
+ import java.util.List;
+ import java.util.Map;
+@@ -99,9 +100,9 @@ public class TaskService {
+                 .orElseThrow(() -> new ResourceNotFoundException("Task %d not found".formatted(taskId)));
+     }
+ 
+-    /** "Today" in the application's configured time zone (see {@code app.timezone}). */
++    /** "Today", in UTC to match how timestamps are stored in the database. */
+     private LocalDate today() {
+-        return LocalDate.now(clock);
++        return LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+     }
+ 
+     private Instant now() {

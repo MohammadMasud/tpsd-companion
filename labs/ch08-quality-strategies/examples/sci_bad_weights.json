@@ -1,0 +1,10 @@
+{
+  "release": "broken",
+  "technical": [
+    {"name": "Defect density", "value": 4, "accepted_range": [0, 25], "best": 2, "worst": 25, "weight": 6},
+    {"name": "Coverage", "value": 70, "higher_is_better": true, "best": 90, "worst": 50, "weight": 3}
+  ],
+  "business": [
+    {"question": "Overall satisfaction", "responses": [4, 4], "weight": 10}
+  ]
+}

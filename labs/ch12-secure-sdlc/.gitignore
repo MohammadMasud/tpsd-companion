@@ -1,0 +1,6 @@
+*.db
+security.log
+.venv/
+__pycache__/
+.pytest_cache/
+execution/mine/

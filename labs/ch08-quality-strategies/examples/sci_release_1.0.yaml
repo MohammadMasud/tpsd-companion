@@ -1,0 +1,60 @@
+# Software Confidence Index input for Task Manager release 1.0
+# Book: Chapter 8, "Quantifying the quality of the software: Software Confidence Index (SCI)"
+release: "1.0"
+date: "2026-03-02"
+alpha: 0.5          # technical share; 0.5 = equal weight to technical and business (the book's default)
+
+technical:          # weights must sum to 10
+  - name: Defect density (defects per KLOC)
+    value: 6.5
+    accepted_range: [0, 25]      # above 25 scores 0
+    # The book's example: under 2 -> 5 points, 20-25 -> 1 point, in-between values in between.
+    bands: [[2, 5], [8, 4], [14, 3], [20, 2], [25, 1]]
+    weight: 3
+  - name: Effective unit-test line coverage (%)
+    value: 72
+    higher_is_better: true
+    accepted_range: [50, 100]    # below 50% scores 0
+    best: 90                     # 90%+ -> 5, interpolated down to 1 at 50%
+    worst: 50
+    weight: 3
+  - name: Static analysis issues (Sonar code smells + duplications per KLOC)
+    value: 11
+    accepted_range: [0, 40]
+    best: 2
+    worst: 40
+    weight: 1
+  - name: Open high/critical vulnerabilities
+    value: 1
+    accepted_range: [0, 3]
+    bands: [[0, 5], [1, 3], [2, 2], [3, 1]]
+    weight: 2
+  - name: Task list p95 latency for 1,000 tasks (ms) - NFR-6
+    value: 260
+    accepted_range: [0, 600]
+    bands: [[150, 5], [300, 4], [400, 3], [500, 2], [600, 1]]
+    weight: 1
+
+business:           # 1-5 survey answers (5 = extremely satisfied / agree); weights must sum to 10
+  - question: Does the application have all the features that were committed?
+    responses: [4, 4, 3, 5, 4, 3]
+    weight: 2
+  - question: Does it save time and simplify your day-to-day work?
+    responses: [4, 3, 4, 4, 3, 4]
+    weight: 2
+  - question: Is it easy and intuitive to use?
+    responses: [3, 3, 4, 2, 3, 3]
+    weight: 1.5
+  - question: How satisfied are you with its performance?
+    responses: [4, 4, 4, 5, 4, 4]
+    weight: 1
+  - question: How satisfied are you with IT's response to problems?
+    responses: [3, 4, 3, 3, 4, 3]
+    weight: 1
+  - question: Overall, how satisfied are you with the software?
+    responses: [4, 3, 4, 4, 3, 4]
+    accepted_range: [2, 5]       # an average under 2 is unacceptable and scores 0
+    weight: 1.5
+  - question: How likely are you to recommend this IT team to others?
+    responses: [4, 4, 3, 4, 4, 3]
+    weight: 1

@@ -1,0 +1,30 @@
+path_pattern,functionality
+backend/src/main/java/*/auth/*,Register
+backend/src/main/java/*/auth/*,Log in
+backend/src/main/java/*/security/*,Log in
+backend/src/main/java/*/security/*,Task ownership
+backend/src/main/java/*/task/TaskController.java,Create task
+backend/src/main/java/*/task/TaskController.java,Filter tasks
+backend/src/main/java/*/task/TaskController.java,Update/delete task
+backend/src/main/java/*/task/TaskService.java,Create task
+backend/src/main/java/*/task/TaskService.java,Filter tasks
+backend/src/main/java/*/task/TaskService.java,Update/delete task
+backend/src/main/java/*/task/TaskService.java,Task ownership
+backend/src/main/java/*/task/TaskRepository.java,Filter tasks
+backend/src/main/java/*/task/TaskRepository.java,Dashboard
+backend/src/main/java/*/common/DateUtils.java,Overdue highlight
+backend/src/main/java/*/common/DateUtils.java,Dashboard
+backend/src/main/java/*/common/DateUtils.java,Create task
+backend/src/main/java/*/error/*,Error responses
+frontend/src/pages/Login*,Log in
+frontend/src/pages/Register*,Register
+frontend/src/pages/Tasks*,Filter tasks
+frontend/src/pages/Dashboard*,Dashboard
+frontend/src/pages/Dashboard*,Overdue highlight
+frontend/src/api/client.ts,Log in
+frontend/src/api/client.ts,Create task
+frontend/src/api/client.ts,Filter tasks
+frontend/src/api/client.ts,Dashboard
+db/migrations/*,Create task
+db/migrations/*,Filter tasks
+db/migrations/*,Dashboard

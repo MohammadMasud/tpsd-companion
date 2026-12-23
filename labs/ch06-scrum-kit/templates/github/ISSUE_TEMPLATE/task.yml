@@ -1,0 +1,31 @@
+name: Task
+description: A task of 8 hours or less that belongs to one user story (Chapter 6)
+title: "Task: "
+labels: ["task"]
+body:
+  - type: input
+    id: story
+    attributes:
+      label: Parent story
+      placeholder: "#12 (US-11)"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What will be different when this task is done?
+    validations:
+      required: true
+  - type: dropdown
+    id: hours
+    attributes:
+      label: Estimate (hours)
+      description: 4 hours or less is desirable, 4-8 is OK, more than 8 must be split.
+      options: ["1", "2", "3", "4", "6", "8"]
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: Created
+      options: ["In sprint planning", "Added during the sprint"]

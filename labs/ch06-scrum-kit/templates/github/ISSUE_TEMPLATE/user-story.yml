@@ -1,0 +1,51 @@
+name: User story
+description: A product backlog item written from the user's point of view (Chapter 6)
+title: "US-__: "
+labels: ["user-story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A user story says **what** to build, not **how**. It must meet the Definition of Ready before it enters a sprint.
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: As a ... I want ... so that ...
+      placeholder: |
+        As a user
+        I want overdue tasks highlighted on my dashboard
+        so that I notice deadlines I have missed
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Given / When / Then, one per line, including at least one error case.
+    validations:
+      required: true
+  - type: dropdown
+    id: points
+    attributes:
+      label: Story points
+      options: ["?", "1", "2", "3", "5", "8", "13"]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source requirement
+      placeholder: FR-7
+  - type: checkboxes
+    id: invest
+    attributes:
+      label: INVEST and Definition of Ready
+      options:
+        - label: Independent
+        - label: Negotiable
+        - label: Valuable
+        - label: Estimable
+        - label: Small enough for one sprint
+        - label: Testable
+        - label: Refined and sized by the whole team, no open impediment

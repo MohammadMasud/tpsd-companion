@@ -1,0 +1,14 @@
+story,task,hours,owner,added_during_sprint
+US-10,GET /api/dashboard returns counts by status,4,amira,no
+US-10,Repository query: count tasks grouped by status,3,amira,no
+US-10,Dashboard page layout with status cards,6,ben,no
+US-10,Component tests for status cards,3,ben,no
+US-11,Overdue rule in the service (due < today and not DONE),2,chloe,no
+US-11,Unit tests for the overdue rule including time zones,3,chloe,no
+US-11,Overdue highlight style and badge,4,ben,no
+US-11,Fix midnight time-zone bug found in review,3,chloe,yes
+TS-1,Global exception handler with the error JSON shape,5,amira,no
+TS-1,Field validation errors in fieldErrors,3,amira,no
+TS-1,Contract tests for 400/401/404 responses,10,chloe,no
+TS-2,Actuator health endpoint,1,amira,no
+TS-2,JSON structured logging config,3,ben,yes

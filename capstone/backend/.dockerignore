@@ -1,0 +1,12 @@
+target/
+.mvn/wrapper/*.jar
+.idea/
+.vscode/
+*.iml
+.git
+.gitignore
+.env
+*.log
+Dockerfile
+.dockerignore
+README.md

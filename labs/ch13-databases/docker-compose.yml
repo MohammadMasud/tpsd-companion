@@ -1,0 +1,53 @@
+# Lab 13: databases. Local learning only; credentials are throwaway.
+#   docker compose up -d postgres mongo              # core lab
+#   docker compose --profile replica up -d           # + 3-node MongoDB replica set (CAP/BASE demo)
+#   docker compose --profile replica down -v         # clean up everything
+name: tpsd-ch13
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: tasks
+    ports: ["5433:5432"]          # 5433 so it does not clash with the capstone DB
+    volumes:
+      - ./sql:/sql:ro
+      - pgdata:/var/lib/postgresql/data
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_wal_size=2GB"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d tasks"]
+      interval: 2s
+      retries: 30
+
+  mongo:
+    image: mongo:7
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    ports: ["27018:27017"]
+    volumes:
+      - ./mongo:/mongo:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s          # mongosh is a Node.js process; do not spawn it every 2 s
+      timeout: 10s
+      start_period: 20s
+      retries: 10
+
+  # --- 3-node replica set for the consistency demo (profile: replica) -------
+  rs1:
+    image: mongo:7
+    profiles: ["replica"]
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes: ["./mongo:/mongo:ro"]
+  rs2:
+    image: mongo:7
+    profiles: ["replica"]
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+  rs3:
+    image: mongo:7
+    profiles: ["replica"]
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+
+volumes:
+  pgdata:

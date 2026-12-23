@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust. terraform.tfvars may be committed only if it contains no secrets
+# (this project generates all secrets inside Terraform and stores them in SSM).
+aws_region  = "us-east-1"
+project     = "taskmanager"
+environment = "dev"
+
+# Enable the GitHub OIDC deploy role for .github/workflows/capstone-deploy.yml
+# github_repository           = "your-github-user/tpsd-companion"
+# create_github_oidc_provider = true   # false if your account already has the GitHub OIDC provider

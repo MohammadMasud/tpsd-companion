@@ -1,0 +1,39 @@
+#!/bin/bash
+# Bootstraps the backend host: installs Docker and a small script that (re)starts the backend container
+# with configuration read from SSM Parameter Store. Secrets never appear in user_data.
+set -euo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+mkdir -p /opt/taskmanager
+cat > /opt/taskmanager/run-backend.sh <<'SCRIPT'
+#!/bin/bash
+# Usage: run-backend.sh   (called at boot and by the deploy workflow via SSM send-command)
+set -euo pipefail
+REGION="${aws_region}"
+PREFIX="${ssm_prefix}"
+TAG=$(aws ssm get-parameter --region "$REGION" --name "${image_tag_param}" --query Parameter.Value --output text)
+if [ "$TAG" = "none" ]; then
+  echo "No backend image deployed yet (run the capstone-deploy workflow)."; exit 0
+fi
+
+ENV_FILE=$(mktemp)
+chmod 600 "$ENV_FILE"
+aws ssm get-parameters-by-path --region "$REGION" --path "$PREFIX" --with-decryption \
+  --query 'Parameters[*].[Name,Value]' --output text \
+  | while IFS=$'\t' read -r name value; do echo "$${name##*/}=$value"; done > "$ENV_FILE"
+
+aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "${ecr_registry}"
+docker pull "${ecr_repo_url}:$TAG"
+docker rm -f taskmanager-backend 2>/dev/null || true
+docker run -d --name taskmanager-backend --restart unless-stopped \
+  --env-file "$ENV_FILE" -p 8080:8080 \
+  --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \
+  "${ecr_repo_url}:$TAG"
+rm -f "$ENV_FILE"
+docker image prune -f
+SCRIPT
+chmod 750 /opt/taskmanager/run-backend.sh
+
+/opt/taskmanager/run-backend.sh

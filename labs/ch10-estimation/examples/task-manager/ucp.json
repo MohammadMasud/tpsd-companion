@@ -1,0 +1,26 @@
+{
+  "project": "Task Manager v1 (capstone)",
+  "actors": [
+    {"name": "Visitor (web UI)", "complexity": "complex"},
+    {"name": "User (web UI)", "complexity": "complex"},
+    {"name": "Monitoring system (health API)", "complexity": "simple"}
+  ],
+  "use_cases": [
+    {"name": "Register", "transactions": 3},
+    {"name": "Log in", "transactions": 2},
+    {"name": "Create task", "transactions": 4},
+    {"name": "List, filter and sort tasks", "transactions": 5},
+    {"name": "Update task", "transactions": 4},
+    {"name": "Delete task", "transactions": 2},
+    {"name": "View dashboard with overdue highlight", "transactions": 4},
+    {"name": "Check health", "transactions": 1}
+  ],
+  "technical_factors": {
+    "T1": 3, "T2": 3, "T3": 3, "T4": 1, "T5": 2, "T6": 3, "T7": 4,
+    "T8": 2, "T9": 4, "T10": 2, "T11": 4, "T12": 0, "T13": 0
+  },
+  "environment_factors": {
+    "E1": 3, "E2": 2, "E3": 4, "E4": 3, "E5": 4, "E6": 4, "E7": 0, "E8": 1
+  },
+  "hours_per_ucp": 20
+}

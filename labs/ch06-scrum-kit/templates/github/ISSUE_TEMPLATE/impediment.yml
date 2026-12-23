@@ -1,0 +1,19 @@
+name: Impediment
+description: Something slowing the team down. Raise it within hours, not days (Chapter 6, Daily Scrum).
+title: "Impediment: "
+labels: ["impediment"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is blocked, and since when?
+    validations:
+      required: true
+  - type: input
+    id: affected
+    attributes:
+      label: Affected stories or tasks
+  - type: textarea
+    id: help
+    attributes:
+      label: What help is needed, and from whom?

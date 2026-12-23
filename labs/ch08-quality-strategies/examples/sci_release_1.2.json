@@ -1,0 +1,213 @@
+{
+  "release": "1.2",
+  "date": "2026-05-25",
+  "alpha": 0.5,
+  "technical": [
+    {
+      "name": "Defect density (defects per KLOC)",
+      "value": 2.6,
+      "accepted_range": [
+        0,
+        25
+      ],
+      "bands": [
+        [
+          2,
+          5
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          14,
+          3
+        ],
+        [
+          20,
+          2
+        ],
+        [
+          25,
+          1
+        ]
+      ],
+      "weight": 3
+    },
+    {
+      "name": "Effective unit-test line coverage (%)",
+      "value": 86,
+      "higher_is_better": true,
+      "accepted_range": [
+        50,
+        100
+      ],
+      "best": 90,
+      "worst": 50,
+      "weight": 3
+    },
+    {
+      "name": "Static analysis issues (Sonar code smells + duplications per KLOC)",
+      "value": 4,
+      "accepted_range": [
+        0,
+        40
+      ],
+      "best": 2,
+      "worst": 40,
+      "weight": 1
+    },
+    {
+      "name": "Open high/critical vulnerabilities",
+      "value": 0,
+      "accepted_range": [
+        0,
+        3
+      ],
+      "bands": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "weight": 2
+    },
+    {
+      "name": "Task list p95 latency for 1,000 tasks (ms) - NFR-6",
+      "value": 640,
+      "accepted_range": [
+        0,
+        600
+      ],
+      "bands": [
+        [
+          150,
+          5
+        ],
+        [
+          300,
+          4
+        ],
+        [
+          400,
+          3
+        ],
+        [
+          500,
+          2
+        ],
+        [
+          600,
+          1
+        ]
+      ],
+      "weight": 1
+    }
+  ],
+  "business": [
+    {
+      "question": "Does the application have all the features that were committed?",
+      "responses": [
+        5,
+        4,
+        4,
+        5,
+        4,
+        4
+      ],
+      "weight": 2
+    },
+    {
+      "question": "Does it save time and simplify your day-to-day work?",
+      "responses": [
+        3,
+        3,
+        4,
+        3,
+        3,
+        3
+      ],
+      "weight": 2
+    },
+    {
+      "question": "Is it easy and intuitive to use?",
+      "responses": [
+        4,
+        4,
+        4,
+        3,
+        4,
+        4
+      ],
+      "weight": 1.5
+    },
+    {
+      "question": "How satisfied are you with its performance?",
+      "responses": [
+        2,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "weight": 1,
+      "accepted_range": [
+        2,
+        5
+      ]
+    },
+    {
+      "question": "How satisfied are you with IT's response to problems?",
+      "responses": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "weight": 1
+    },
+    {
+      "question": "Overall, how satisfied are you with the software?",
+      "responses": [
+        3,
+        3,
+        4,
+        3,
+        3,
+        3
+      ],
+      "accepted_range": [
+        2,
+        5
+      ],
+      "weight": 1.5
+    },
+    {
+      "question": "How likely are you to recommend this IT team to others?",
+      "responses": [
+        3,
+        4,
+        3,
+        3,
+        4,
+        3
+      ],
+      "weight": 1
+    }
+  ]
+}

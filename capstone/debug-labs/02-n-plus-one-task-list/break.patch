@@ -1,0 +1,33 @@
+diff --git a/backend/src/main/java/com/tpsd/taskmanager/task/entity/Task.java b/backend/src/main/java/com/tpsd/taskmanager/task/entity/Task.java
+index 826420d..337ebcd 100644
+--- a/backend/src/main/java/com/tpsd/taskmanager/task/entity/Task.java
++++ b/backend/src/main/java/com/tpsd/taskmanager/task/entity/Task.java
+@@ -25,8 +25,7 @@ public class Task {
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+     private Long id;
+ 
+-    // LAZY on purpose: listing tasks must not load the owner row for every task (see debug-labs/02).
+-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
++    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+     @JoinColumn(name = "user_id", nullable = false, updatable = false)
+     private User user;
+ 
+diff --git a/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java b/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java
+index 1d2d7be..c8cd776 100644
+--- a/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java
++++ b/backend/src/main/java/com/tpsd/taskmanager/task/service/TaskService.java
+@@ -44,9 +44,11 @@ public class TaskService {
+ 
+     public List<TaskResponse> list(Long userId, TaskStatus status, String sort) {
+         Sort order = TaskSort.parse(sort);
+-        List<Task> tasks = status == null
+-                ? taskRepository.findAllByUserId(userId, order)
+-                : taskRepository.findAllByUserIdAndStatus(userId, status, order);
++        // One query for every filter combination keeps the repository small.
++        List<Task> tasks = taskRepository.findAll(order).stream()
++                .filter(task -> task.getUser().getId().equals(userId))
++                .filter(task -> status == null || task.getStatus() == status)
++                .toList();
+         LocalDate today = today();
+         return tasks.stream().map(task -> TaskResponse.from(task, today)).toList();
+     }

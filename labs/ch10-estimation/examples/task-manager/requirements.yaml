@@ -1,0 +1,46 @@
+# Requirement triangulation for the Task Manager (Chapter 10, "Triangulation in software requirements")
+project:
+  objective: "Give individuals one secure place to track their tasks: create them, see them, filter them and finish them."
+requirements:
+  - id: R-1
+    text: Highlight overdue tasks on the dashboard
+    objective: aligned
+    mvp: required
+    tco: low
+    true_need: Users miss deadlines because nothing draws attention to late tasks
+  - id: R-2
+    text: Filter tasks by status
+    objective: aligned
+    mvp: required
+    tco: low
+    true_need: Users with many tasks cannot find what is still open
+  - id: R-3
+    text: Log in with username and password and receive a JWT
+    objective: aligned
+    mvp: required
+    tco: medium
+    true_need: Each user must see only their own tasks
+  - id: R-4
+    text: Email reminders the day before a task is due
+    objective: aligned
+    mvp: nice-to-have
+    tco: medium
+    true_need: Users forget tasks when they are not looking at the app
+  - id: R-5
+    text: Export all tasks to a PDF with company branding
+    objective: partial
+    mvp: nice-to-have
+    tco: medium
+    true_need: ""
+  - id: R-6
+    text: Let users pick from 20 colour themes
+    objective: none
+    mvp: not-needed
+    tco: medium
+    true_need: One manager dislikes the default blue
+  - id: R-7
+    text: Share any task through a public link that needs no login
+    objective: contradicts
+    mvp: not-needed
+    tco: high
+    true_need: A user wants to show one task to a colleague

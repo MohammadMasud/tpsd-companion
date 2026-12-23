@@ -1,0 +1,53 @@
+# Custom semgrep rules for this lab. Community rulesets (p/python, p/flask)
+# miss some of the planted flaws - that is the lesson: write rules for the
+# mistakes YOUR team actually makes.
+#   semgrep scan --config controlling/semgrep-rules.yml execution/
+rules:
+  - id: tpsd-sqli-request-data-into-sql
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Request data flows into the SQL text passed to execute(). Use a
+      parameterized query (placeholders + params tuple) or an ORM instead.
+      (Chapter 12 design guideline: use frameworks that prevent SQL injection.)
+    metadata: {cwe: "CWE-89: SQL Injection", book: "Ch 12 - Execution / Design and Development"}
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.args[...]
+      - pattern: request.get_json(...)
+      - pattern: request.form[...]
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: $CONN.execute($QUERY, ...)
+          - focus-metavariable: $QUERY
+
+  - id: tpsd-hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Hardcoded secret '$NAME'. Load it from the environment or a secret
+      manager, and rotate it - it is already in Git history.
+    metadata: {cwe: "CWE-798: Hard-coded Credentials"}
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - pattern-not: $DICT[$KEY] = "$VALUE"   # e.g. errors["password"] = "8-100 characters"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(secret|password|passwd|api_?key|token).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^.{16,}$
+
+  - id: tpsd-lookup-by-id-without-owner
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Row fetched by id only. If this is a per-user resource, also filter by
+      the current user (WHERE id = ? AND user_id = ?) to prevent IDOR (FR-6).
+    metadata: {cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"}
+    patterns:
+      - pattern: $CONN.execute("$SQL", ...)
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: (?i)^(select|delete|update).*\bwhere\s+id\s*=\s*\?\s*$

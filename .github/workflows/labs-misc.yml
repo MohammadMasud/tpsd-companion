@@ -1,0 +1,114 @@
+name: labs-misc (ch04, ch12-ch18)
+
+on:
+  push:
+    paths:
+      - "labs/ch04-git-workflow/**"
+      - "labs/ch12-secure-sdlc/**"
+      - "labs/ch13-databases/**"
+      - "labs/ch14-big-data/**"
+      - "labs/ch15-ml-intro/**"
+      - "labs/ch16-quantum/**"
+      - "labs/ch17-18-craft-ethics/**"
+      - ".github/workflows/labs-misc.yml"
+  pull_request:
+    paths:
+      - "labs/ch04-git-workflow/**"
+      - "labs/ch12-secure-sdlc/**"
+      - "labs/ch13-databases/**"
+      - "labs/ch14-big-data/**"
+      - "labs/ch15-ml-intro/**"
+      - "labs/ch16-quantum/**"
+      - "labs/ch17-18-craft-ethics/**"
+      - ".github/workflows/labs-misc.yml"
+  workflow_dispatch:
+    inputs:
+      heavy:
+        description: "Also run the heavy jobs (Spark in Docker, Postgres + MongoDB SQL scripts)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labs-misc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ch04-git-workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: setup.sh builds the playground; conflict, cherry-pick and bisect behave as documented
+        run: bash labs/ch04-git-workflow/tests/test_setup.sh
+
+  python-labs:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lab: ch12-secure-sdlc
+            requirements: execution/requirements.txt
+            test: "cd execution && pytest -q && cd ../monitoring && pytest -q"
+          - lab: ch14-big-data
+            requirements: requirements-test.txt          # pure-Python MapReduce + generator only
+            test: "pytest -q"
+          - lab: ch15-ml-intro
+            requirements: requirements.txt
+            test: "pytest -q"
+          - lab: ch16-quantum
+            requirements: requirements.txt
+            test: "pytest -q"
+    name: pytest ${{ matrix.lab }}
+    defaults:
+      run:
+        working-directory: labs/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: labs/${{ matrix.lab }}/${{ matrix.requirements }}
+      - run: pip install -r ${{ matrix.requirements }}
+      - run: ${{ matrix.test }}
+
+  # ---------------------------------------------------------------------------
+  # Heavy jobs: manual only (Actions -> labs-misc -> Run workflow -> heavy = true)
+  # ---------------------------------------------------------------------------
+  ch14-spark:
+    if: github.event_name == 'workflow_dispatch' && inputs.heavy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/ch14-big-data
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tpsd-ch14 .
+      - name: Spark word count, data generation, analysis, notebook
+        run: |
+          docker run --rm -v "$PWD":/lab tpsd-ch14 python src/wordcount_spark.py data/sample.txt
+          docker run --rm -v "$PWD":/lab tpsd-ch14 python src/generate_data.py --tasks 100000
+          docker run --rm -v "$PWD":/lab tpsd-ch14 python src/analyze_spark.py data/generated
+          docker run --rm -v "$PWD":/lab tpsd-ch14 jupyter nbconvert --to notebook --execute \
+            notebooks/ch14-big-data.ipynb --output /tmp/executed.ipynb --ExecutePreprocessor.timeout=900
+
+  ch13-databases:
+    if: github.event_name == 'workflow_dispatch' && inputs.heavy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/ch13-databases
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --wait postgres mongo
+      - name: Run SQL steps 00-07 (normalization, joins, 1M-row indexing, partitioning)
+        run: ./run.sh all
+      - name: MongoDB document model
+        run: docker compose exec -T mongo mongosh --quiet /mongo/01-document-model.js
+      - name: Replica set BASE/CAP demo
+        run: ./mongo/rs-demo.sh
+      - if: always()
+        run: docker compose --profile replica down -v

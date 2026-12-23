@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrumkit"
+version = "0.1.0"
+description = "Chapter 5-6 lab: Scrum templates plus burndown, velocity, sprint planning and task-size tools"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+chart = ["matplotlib>=3.7"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+scrumkit = "scrumkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

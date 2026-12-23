@@ -1,0 +1,48 @@
+# Local SonarQube for learning. NOT a production setup: it uses the embedded H2
+# database and no TLS.
+#
+#   docker compose -f docker-compose.sonar.yml up -d sonarqube      # start the server (~1-2 min)
+#   open http://localhost:9000  (first login admin / admin, you will be asked to change it)
+#   create a token: My Account > Security > Generate Tokens, then:
+#   export SONAR_TOKEN=<your token>
+#   mvn -B verify                                                   # tests + JaCoCo report
+#   docker compose -f docker-compose.sonar.yml run --rm scanner     # analyse and wait for the gate
+#   docker compose -f docker-compose.sonar.yml down -v              # stop and delete data
+#
+# On Linux hosts SonarQube's Elasticsearch may need: sudo sysctl -w vm.max_map_count=524288
+
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: tpsd-sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  scanner:
+    image: sonarsource/sonar-scanner-cli:latest
+    profiles: ["scan"]
+    depends_on:
+      sonarqube:
+        condition: service_healthy
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_TOKEN:?export SONAR_TOKEN first}
+    volumes:
+      - ./:/usr/src
+    working_dir: /usr/src
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

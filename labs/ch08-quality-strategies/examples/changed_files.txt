@@ -1,0 +1,5 @@
+# Release 1.3: "show tasks due today as overdue at midnight local time"
+backend/src/main/java/com/example/taskmanager/common/DateUtils.java
+frontend/src/pages/DashboardPage.tsx
+frontend/src/components/OverdueBadge.tsx
+docs/CHANGELOG.md

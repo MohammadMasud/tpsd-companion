@@ -1,0 +1,44 @@
+@startuml task-creation-sequence
+' Sequence diagram (interaction diagram) for TaskService.create(BUG, "Login fails").
+' Book: Chapter 11, "Interaction Diagrams > Sequence Diagram": objects across the top
+' as "name : Class", messages with open arrowheads, dotted return lines for important results.
+title Create a task (TaskService.create)
+autonumber
+
+actor User
+participant "service : TaskService" as S
+participant "factory : TaskFactory" as F
+participant "builder : Task.Builder" as B
+participant "ids : IdGenerator" as I
+participant "repo : TaskRepository" as R
+participant "events : TaskEventPublisher" as P
+participant "audit : AuditTrailListener" as A
+
+User -> S : create(BUG, "Login fails")
+activate S
+S -> F : create(BUG, "Login fails", today)
+activate F
+F -> B : title(..).tag("bug").priority(HIGH).dueDate(today+2)
+F -> B : build()
+activate B
+B --> F : draft : Task
+deactivate B
+F --> S : draft
+deactivate F
+S -> I : nextId()
+I --> S : 1
+S -> S : draft.withId(1)
+S -> R : save(task)
+activate R
+R --> S : saved
+deactivate R
+S -> P : publish(TaskCreated(1, "Login fails"))
+activate P
+loop for each subscribed listener
+  P -> A : onEvent(event)
+  note right of P : a failing listener is caught\nand recorded; the others still run
+end
+deactivate P
+S --> User : saved : Task
+deactivate S
+@enduml

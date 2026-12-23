@@ -1,0 +1,62 @@
+# EXAMPLE ONLY: this file is NOT active. GitHub runs workflows only from
+# .github/workflows/ at the repository root. The repo's real workflow for the labs is
+# .github/workflows/labs-java.yml. This file shows, stage by stage, the GitHub Actions
+# equivalent of this lab's Jenkinsfile, so you can compare the two.
+#
+# To use it in your own repository: copy it to .github/workflows/ci.yml, set
+# `working-directory` to wherever your pom.xml is, and add a SONAR_TOKEN secret
+# (plus a SONAR_HOST_URL variable) if you want the Sonar job.
+
+name: ci-quality-gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:                 # every PR must pass the gate before merge
+  schedule:
+    - cron: "0 2 * * *"         # nightly build (Jenkins: cron('H 2 * * *'))
+  workflow_dispatch:            # manual "Build Now"
+
+concurrency:                    # Jenkins: disableConcurrentBuilds()
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: labs/ch09-ci-quality-gates
+
+jobs:
+  build:                        # Jenkins stage: 'Build, test and coverage gate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20         # Jenkins: timeout(time: 20, unit: 'MINUTES')
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}   # empty when the secret is not set
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+    steps:
+      - uses: actions/checkout@v4                 # Jenkins: checkout scm
+        with:
+          fetch-depth: 0                          # Sonar needs full history for "new code"
+      - uses: actions/setup-java@v4               # Jenkins: docker agent maven:3.9-eclipse-temurin-21
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build, test, coverage report and JaCoCo gate
+        run: mvn -B -ntp verify
+      - name: Publish test results              # Jenkins: junit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: labs/ch09-ci-quality-gates/target/surefire-reports
+      - name: Publish coverage report           # Jenkins: archiveArtifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: labs/ch09-ci-quality-gates/target/site/jacoco
+      - name: SonarQube analysis and Quality Gate   # Jenkins stages: 'SonarQube analysis' + 'Quality Gate'
+        if: ${{ env.SONAR_TOKEN != '' }}
+        run: mvn -B -ntp sonar:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.qualitygate.wait=true
+    # Notifications (Jenkins: post { failure { mail ... } }): GitHub e-mails the
+    # person who pushed when a workflow fails; teams often add a Slack step here.

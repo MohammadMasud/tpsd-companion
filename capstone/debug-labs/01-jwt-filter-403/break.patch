@@ -1,0 +1,15 @@
+diff --git a/backend/src/main/java/com/tpsd/taskmanager/security/JwtAuthenticationFilter.java b/backend/src/main/java/com/tpsd/taskmanager/security/JwtAuthenticationFilter.java
+index 38629a1..2254bb9 100644
+--- a/backend/src/main/java/com/tpsd/taskmanager/security/JwtAuthenticationFilter.java
++++ b/backend/src/main/java/com/tpsd/taskmanager/security/JwtAuthenticationFilter.java
+@@ -51,9 +51,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
+         String token = header.substring(BEARER_PREFIX.length()).trim();
+         try {
+             UserPrincipal principal = jwtService.parseToken(token);
+-            // The 3-argument constructor marks the token as authenticated.
+             UsernamePasswordAuthenticationToken authentication =
+-                    UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
++                    new UsernamePasswordAuthenticationToken(principal, null);
+             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+ 
+             SecurityContext context = SecurityContextHolder.createEmptyContext();

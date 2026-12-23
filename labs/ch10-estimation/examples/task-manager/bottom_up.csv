@@ -1,0 +1,15 @@
+item,best,worst
+"Project setup: repo, CI pipeline, Docker Compose",24,40
+Data model and migrations (users and tasks),16,28
+Register and log in with BCrypt and JWT (FR-1 and FR-2),48,80
+Task CRUD API with ownership checks (FR-3 FR-5 and FR-6),56,96
+List / filter / sort endpoint (FR-4),24,40
+Dashboard endpoint and overdue logic (FR-7),16,32
+Uniform error handling (NFR-2),8,16
+"React app shell, routing and auth",40,64
+Task list filter and edit screens,56,96
+Dashboard screen with overdue highlight,24,40
+Backend tests to 70% coverage (NFR-3),40,64
+Frontend component tests,24,40
+AWS Terraform and deployment,40,80
+Docs and release,16,24

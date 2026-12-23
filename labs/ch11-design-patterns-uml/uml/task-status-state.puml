@@ -1,0 +1,23 @@
+@startuml task-status-state
+' State machine diagram (behavioral diagram) for one Task.
+' Book: Chapter 11, "State Machine Diagram": states, transitions triggered by events,
+' guard conditions, and actions taken during a transition.
+' Source of truth in code: domain/TaskStatus.allowedNext(). Keep them in sync (TaskStatusTest).
+title Task status
+
+[*] --> TODO : create / publish TaskCreated
+
+state "Open" as Open {
+  TODO --> IN_PROGRESS : start
+  IN_PROGRESS --> TODO : pause
+}
+
+TODO --> DONE : complete / publish TaskStatusChanged
+IN_PROGRESS --> DONE : complete / publish TaskStatusChanged
+DONE --> IN_PROGRESS : reopen
+
+Open : composite state: an open task can be overdue\n[dueDate < today]
+DONE : never overdue
+DONE --> [*] : delete
+Open --> [*] : delete
+@enduml

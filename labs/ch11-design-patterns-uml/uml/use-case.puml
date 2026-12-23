@@ -1,0 +1,44 @@
+@startuml use-case
+' Use case diagram (behavioral diagram) for the Task Manager capstone.
+' Book: Chapter 11, "Use Case Diagram": system boundary (rectangle), actors (stick figures),
+' use cases (ovals), and the "uses"/include and "extends" relationships.
+title Task Manager - use cases (capstone spec, FR-1 to FR-7)
+left to right direction
+
+actor Visitor
+actor User
+actor "Calendar service" as Calendar <<system>>
+Visitor <|-- User
+
+rectangle "Task Manager" {
+  usecase "Register" as UC1
+  usecase "Log in" as UC2
+  usecase "Create task" as UC3
+  usecase "List / filter / sort tasks" as UC4
+  usecase "Update task" as UC5
+  usecase "Change task status" as UC5b
+  usecase "Delete task" as UC6
+  usecase "View dashboard summary" as UC7
+  usecase "Authenticate (JWT)" as AUTH
+  usecase "Notify on completion" as NOTIFY
+  usecase "Sync deadline to calendar" as SYNC
+}
+
+Visitor --> UC1
+Visitor --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+
+UC3 ..> AUTH : <<include>>
+UC4 ..> AUTH : <<include>>
+UC5 ..> AUTH : <<include>>
+UC6 ..> AUTH : <<include>>
+UC7 ..> AUTH : <<include>>
+UC5b .> UC5 : <<extend>>
+NOTIFY .> UC5b : <<extend>>\n[status = DONE]
+SYNC .> UC3 : <<extend>>\n[has due date]
+SYNC --> Calendar
+@enduml

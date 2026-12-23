@@ -1,0 +1,16 @@
+{
+  "project": "Task Manager v1 (capstone)",
+  "kloc": 6,
+  "mode": "organic",
+  "model": "intermediate",
+  "drivers": {
+    "RELY": "N",
+    "CPLX": "N",
+    "ACAP": "H",
+    "PCAP": "H",
+    "LEXP": "H",
+    "MODP": "H",
+    "TOOL": "VH"
+  },
+  "_note": "6 KLOC guessed as ~2.5 KLOC Java backend, ~3 KLOC React/TypeScript, ~0.5 KLOC SQL, Docker and Terraform."
+}

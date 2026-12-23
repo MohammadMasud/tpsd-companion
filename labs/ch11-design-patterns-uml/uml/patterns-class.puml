@@ -1,0 +1,157 @@
+@startuml patterns-class
+' Class diagram (UML 2.0 structural diagram) of the patterns in this lab.
+' Book: Chapter 11, "Structural Diagrams > Class Diagram" and "Design Pattern".
+title Task Manager - design patterns (class diagram)
+skinparam classAttributeIconSize 0
+hide empty members
+
+package domain {
+  enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    DONE
+    +allowedNext() : Set<TaskStatus>
+    +canTransitionTo(next) : boolean
+  }
+  enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    URGENT
+  }
+  class Task <<immutable>> {
+    -id : Long
+    -title : String
+    -dueDate : LocalDate
+    +{static} builder() : Builder
+    +toBuilder() : Builder
+    +transitionTo(next : TaskStatus) : Task
+    +isOverdueOn(today) : boolean
+  }
+  class "Task.Builder" as Builder <<Builder>> {
+    +title(String) : Builder
+    +priority(Priority) : Builder
+    +dueDate(LocalDate) : Builder
+    +build() : Task
+  }
+  Task *-- "1" TaskStatus
+  Task *-- "1" Priority
+  Builder ..> Task : <<creates>>
+}
+
+package strategy <<Strategy>> {
+  interface TaskSortStrategy {
+    +comparator() : Comparator<Task>
+  }
+  class TaskBoard {
+    +setSortStrategy(s)
+    +arrange(tasks) : List<Task>
+  }
+  interface PriorityPolicy {
+    +assess(task, today) : Priority
+  }
+  class AsDeclaredPolicy
+  class DeadlineDrivenPolicy
+  TaskBoard o--> "1" TaskSortStrategy
+  PriorityPolicy <|.. AsDeclaredPolicy
+  PriorityPolicy <|.. DeadlineDrivenPolicy
+}
+
+package observer <<Observer>> {
+  class TaskEventPublisher {
+    +subscribe(l)
+    +unsubscribe(l)
+    +publish(e : TaskEvent)
+  }
+  interface TaskEventListener {
+    +onEvent(e : TaskEvent)
+  }
+  interface TaskEvent <<sealed>>
+  class AuditTrailListener
+  class CompletionNotifier
+  TaskEventPublisher o--> "*" TaskEventListener
+  TaskEventListener <|.. AuditTrailListener
+  TaskEventListener <|.. CompletionNotifier
+}
+
+package decorator <<Decorator>> {
+  interface Notifier {
+    +send(recipient, message)
+  }
+  class InMemoryNotifier
+  class RetryingNotifier
+  class RedactingNotifier
+  Notifier <|.. InMemoryNotifier
+  Notifier <|.. RetryingNotifier
+  Notifier <|.. RedactingNotifier
+  RetryingNotifier o--> "1" Notifier : inner
+  RedactingNotifier o--> "1" Notifier : inner
+}
+CompletionNotifier --> Notifier
+
+package factory <<Factory>> {
+  enum TaskType {
+    BUG
+    FEATURE
+    CHORE
+  }
+  class TaskFactory {
+    +create(type, title, today) : Task
+  }
+  TaskFactory ..> TaskType
+}
+TaskFactory ..> Builder : uses
+
+package adapter <<Adapter>> {
+  interface CalendarPort {
+    +addDeadline(task) : Optional<String>
+  }
+  class LegacyCalendarAdapter
+  class LegacyCalendarClient <<third party>> {
+    +createEntry(yyyymmdd, subject, colorCode) : int
+  }
+  CalendarPort <|.. LegacyCalendarAdapter
+  LegacyCalendarAdapter --> LegacyCalendarClient : adaptee
+}
+
+package singleton <<Singleton>> {
+  interface IdGenerator {
+    +nextId() : long
+  }
+  enum IdSequence {
+    INSTANCE
+  }
+  IdGenerator <|.. IdSequence
+}
+
+package template <<Template Method>> {
+  abstract class TaskReport {
+    +render(tasks) : String {final}
+    #{abstract} header() : String
+    #{abstract} row(task) : String
+    #include(task) : boolean
+    #footer(count) : String
+  }
+  class MarkdownTaskReport
+  class CsvTaskReport
+  TaskReport <|-- MarkdownTaskReport
+  TaskReport <|-- CsvTaskReport
+}
+
+package app {
+  interface TaskRepository {
+    +save(task) : Task
+    +findById(id) : Optional<Task>
+  }
+  class InMemoryTaskRepository
+  class TaskService {
+    +create(type, title) : Task
+    +changeStatus(id, next) : Task
+  }
+  TaskRepository <|.. InMemoryTaskRepository
+  TaskService --> TaskFactory
+  TaskService --> IdGenerator
+  TaskService --> TaskRepository
+  TaskService --> TaskEventPublisher
+}
+@enduml

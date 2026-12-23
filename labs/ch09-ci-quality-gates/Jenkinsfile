@@ -1,0 +1,93 @@
+// Declarative Jenkins pipeline for Lab 09.
+// Book: Chapter 9, "Continuous Integration" and "Jenkins". The code is built
+// continuously and overnight, coverage and quality are checked, and the team is notified.
+//
+// Jenkins setup this file expects:
+//   - Plugins: Pipeline, Docker Pipeline, JUnit, SonarQube Scanner, Mailer (all common).
+//   - A SonarQube server configured under Manage Jenkins > System with the name 'local-sonarqube'
+//     (only needed when SONAR_ENABLED=true).
+//   - The job points at this repository with Script Path: labs/ch09-ci-quality-gates/Jenkinsfile
+
+pipeline {
+    agent {
+        docker {
+            image 'maven:3.9-eclipse-temurin-21'
+            args '-v $HOME/.m2:/root/.m2'   // reuse the Maven cache between builds
+        }
+    }
+
+    options {
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+    }
+
+    triggers {
+        pollSCM('H/5 * * * *')   // continuous: build within minutes of a push (a webhook is better)
+        cron('H 2 * * *')        // nightly build, as the book describes
+    }
+
+    parameters {
+        booleanParam(name: 'SONAR_ENABLED', defaultValue: false, description: 'Run SonarQube analysis and wait for the Quality Gate')
+    }
+
+    environment {
+        LAB_DIR = 'labs/ch09-ci-quality-gates'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build, test and coverage gate') {
+            steps {
+                dir(env.LAB_DIR) {
+                    // verify = compile + unit tests + JaCoCo report + JaCoCo check (fails below 80%)
+                    sh 'mvn -B -ntp clean verify'
+                }
+            }
+        }
+
+        stage('SonarQube analysis') {
+            when { expression { params.SONAR_ENABLED } }
+            steps {
+                dir(env.LAB_DIR) {
+                    withSonarQubeEnv('local-sonarqube') {
+                        sh 'mvn -B -ntp sonar:sonar'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            when { expression { params.SONAR_ENABLED } }
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: "${env.LAB_DIR}/target/surefire-reports/*.xml", allowEmptyResults: true
+            archiveArtifacts artifacts: "${env.LAB_DIR}/target/site/jacoco/**", allowEmptyArchive: true
+        }
+        failure {
+            // The book's "build report shared with the team through an email notification".
+            mail to: "${env.TEAM_EMAIL ?: 'dev-team@example.com'}",
+                 subject: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "Build failed (tests or quality gate). See ${env.BUILD_URL}"
+        }
+        fixed {
+            mail to: "${env.TEAM_EMAIL ?: 'dev-team@example.com'}",
+                 subject: "FIXED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "The build is green again. ${env.BUILD_URL}"
+        }
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "project": "Task Manager v1 (capstone)",
+  "functions": [
+    {"name": "Register (FR-1)", "type": "EI", "complexity": "average"},
+    {"name": "Log in (FR-2)", "type": "EI", "complexity": "low"},
+    {"name": "Create task (FR-3)", "type": "EI", "complexity": "average"},
+    {"name": "Update task (FR-5)", "type": "EI", "complexity": "average"},
+    {"name": "Delete task (FR-5)", "type": "EI", "complexity": "low"},
+    {"name": "Dashboard counts + overdue highlight (FR-7)", "type": "EO", "complexity": "average"},
+    {"name": "List / filter / sort tasks (FR-4)", "type": "EQ", "complexity": "average"},
+    {"name": "View one task (FR-5)", "type": "EQ", "complexity": "low"},
+    {"name": "Health check (NFR-4)", "type": "EQ", "complexity": "low"},
+    {"name": "User store", "type": "ILF", "complexity": "low"},
+    {"name": "Task store", "type": "ILF", "complexity": "low"}
+  ],
+  "gsc": {
+    "Data communications": 4,
+    "Distributed data processing": 2,
+    "Performance": 3,
+    "Heavily used configuration": 1,
+    "Transaction rate": 2,
+    "Online data entry": 5,
+    "End-user efficiency": 4,
+    "Online update": 4,
+    "Complex processing": 1,
+    "Reusability": 2,
+    "Installation ease": 3,
+    "Operational ease": 3,
+    "Multiple sites": 2,
+    "Facilitate change": 4
+  },
+  "hours_per_fp": 12
+}

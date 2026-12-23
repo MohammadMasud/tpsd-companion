@@ -1,0 +1,22 @@
+Big data is not only about size. It is about volume, velocity and variety.
+The same algorithm that works on a small data set can fall to its knees when the data grows.
+Hadoop stores data in HDFS and processes it with MapReduce on clusters of commodity hardware.
+A map function turns each record into key value pairs.
+A reduce function merges all the values that share the same key.
+The framework splits the input, runs the map tasks, shuffles the pairs and runs the reduce tasks.
+Spark keeps data in memory as resilient distributed datasets, so iterative jobs run much faster.
+An RDD is a read only collection of objects partitioned across a set of machines.
+If a partition is lost, Spark rebuilds it from its lineage.
+Columnar formats such as Parquet and ORC store each column together.
+Reading two columns out of twenty is fast when the columns are stored together.
+Our task manager writes an event every time a task is created, started, commented on or done.
+A task that is done late is an overdue task.
+The dashboard counts tasks by status: todo, in progress and done.
+The product owner wants to know which tasks are overdue and why.
+The data engineer loads the task events into the data lake every night.
+The analyst queries the data lake with SQL, as Hive made possible on Hadoop.
+The data scientist trains a model to predict which tasks will be overdue.
+Do not use a cluster of hundreds of nodes for a few gigabytes of structured data.
+Choose the simplest tool that meets the real requirement, not the coolest one.
+Count the words, then count them again with Spark, and compare the answers.
+If the answers differ, find out why before you trust either one.

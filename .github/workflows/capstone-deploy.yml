@@ -1,0 +1,133 @@
+# OPTIONAL: deploy the TPSD capstone to AWS (the infra from capstone/infra/terraform).
+# Manual trigger only. Never runs on push/PR, so forks and readers without AWS are unaffected.
+#
+# Auth: GitHub OIDC -> IAM role (no long-lived AWS keys). Requires these repository *variables*
+# (Settings -> Secrets and variables -> Actions -> Variables), all taken from `terraform output`:
+#   AWS_REGION, AWS_DEPLOY_ROLE_ARN, ECR_REPOSITORY, SPA_BUCKET, CLOUDFRONT_DISTRIBUTION_ID,
+#   EC2_INSTANCE_ID, IMAGE_TAG_PARAMETER
+# and a GitHub environment named "production" (add required reviewers for a manual approval gate).
+# Run capstone-ci first; deploy what is green.
+name: capstone-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_backend:
+        description: "Build, push and roll out the backend image"
+        type: boolean
+        default: true
+      deploy_frontend:
+        description: "Build and publish the SPA to S3 + CloudFront"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capstone-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+
+jobs:
+  backend:
+    name: Backend -> ECR -> EC2
+    if: ${{ inputs.deploy_backend }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # required for OIDC
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend image (tag = git SHA)
+        uses: docker/build-push-action@v6
+        with:
+          context: capstone/backend
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Point the host at the new image tag
+        run: |
+          aws ssm put-parameter --name "${{ vars.IMAGE_TAG_PARAMETER }}" \
+            --value "${{ github.sha }}" --type String --overwrite
+
+      - name: Redeploy the container on EC2 via SSM Run Command
+        run: |
+          CMD_ID=$(aws ssm send-command \
+            --instance-ids "${{ vars.EC2_INSTANCE_ID }}" \
+            --document-name AWS-RunShellScript \
+            --comment "capstone-deploy ${{ github.sha }}" \
+            --parameters 'commands=["sudo /opt/taskmanager/run-backend.sh"]' \
+            --query Command.CommandId --output text)
+          echo "SSM command: $CMD_ID"
+          aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" || true
+          aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" \
+            --query '{Status:Status,Out:StandardOutputContent,Err:StandardErrorContent}' --output json
+          STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" \
+            --instance-id "${{ vars.EC2_INSTANCE_ID }}" --query Status --output text)
+          test "$STATUS" = "Success"
+
+  frontend:
+    name: SPA -> S3 -> CloudFront
+    if: ${{ inputs.deploy_frontend }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: capstone/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: capstone/frontend/package-lock.json
+
+      - name: Build SPA
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Sync to S3
+        run: |
+          # Hashed assets: cache for a year. index.html: always revalidate.
+          aws s3 sync dist/ "s3://${{ vars.SPA_BUCKET }}/" --delete \
+            --exclude index.html --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp dist/index.html "s3://${{ vars.SPA_BUCKET }}/index.html" \
+            --cache-control "no-cache"
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/index.html" "/"

@@ -1,0 +1,48 @@
+@startuml component
+' Component diagram (structural diagram) for the capstone as an N-tier application.
+' Book: Chapter 11, "Component Diagram": replaceable parts that offer interfaces and
+' depend only on other components' interfaces; and "N-Tier and Layered Architecture".
+title Task Manager - components (N-tier / layered)
+
+skinparam componentStyle uml2
+
+node "Browser" {
+  [React SPA\n(TypeScript, Vite)] as SPA
+}
+
+node "Backend (Spring Boot, Docker)" {
+  package "Presentation tier" {
+    [AuthController] as AC
+    [TaskController] as TC
+    () "REST /api/**\n(OpenAPI contract)" as REST
+  }
+  package "Business tier" {
+    [TaskService] as TS
+    [AuthService] as AS
+    [JWT security filter] as SEC
+    () "TaskRepository" as REPO_IF
+  }
+  package "Data access tier" {
+    [Spring Data JPA\nrepositories] as JPA
+    [Flyway migrations] as FLY
+  }
+}
+
+database "PostgreSQL 16" as DB
+
+SPA ..> REST : HTTPS + JSON\nAuthorization: Bearer
+REST - TC
+REST - AC
+SEC ..> TC : guards
+TC --> TS
+AC --> AS
+TS ..> REPO_IF
+JPA - REPO_IF
+JPA --> DB : JDBC
+FLY --> DB : schema
+
+note bottom of TS
+  Layered rule: a layer may call only the layer below it.
+  Controllers never touch JPA directly.
+end note
+@enduml

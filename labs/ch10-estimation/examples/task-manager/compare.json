@@ -1,0 +1,13 @@
+{
+  "project": "Task Manager v1 (capstone)",
+  "phase": "requirements",
+  "hours_per_person_month": 152,
+  "methods": {
+    "cocomo": {"file": "cocomo.json"},
+    "fpa": {"file": "fpa.json", "hours_per_fp": 12},
+    "ucp": {"file": "ucp.json", "hours_per_ucp": 20},
+    "story-points": {"file": "velocities.csv", "backlog_points": 67, "team_hours_per_sprint": 150},
+    "delphi": {"file": "delphi.csv"},
+    "bottom-up": {"file": "bottom_up.csv"}
+  }
+}

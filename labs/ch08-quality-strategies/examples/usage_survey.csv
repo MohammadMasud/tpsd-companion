@@ -1,0 +1,61 @@
+respondent,feature,rank
+user1,Log in,1
+user1,Create task,2
+user1,Filter tasks by status,3
+user1,List tasks,4
+user1,Update task,5
+user1,Dashboard counts,6
+user1,Overdue highlight,7
+user1,Sort tasks,8
+user1,Delete task,9
+user1,Register,10
+user2,Log in,1
+user2,Create task,2
+user2,List tasks,3
+user2,Update task,4
+user2,Filter tasks by status,5
+user2,Dashboard counts,6
+user2,Overdue highlight,7
+user2,Sort tasks,8
+user2,Delete task,9
+user2,Register,10
+user3,Create task,1
+user3,Log in,2
+user3,Filter tasks by status,3
+user3,Update task,4
+user3,List tasks,5
+user3,Dashboard counts,6
+user3,Overdue highlight,7
+user3,Sort tasks,8
+user3,Delete task,9
+user3,Register,10
+user4,Log in,1
+user4,Create task,2
+user4,Filter tasks by status,3
+user4,List tasks,4
+user4,Update task,5
+user4,Dashboard counts,6
+user4,Overdue highlight,7
+user4,Delete task,8
+user4,Sort tasks,9
+user4,Register,10
+user5,Log in,1
+user5,Create task,2
+user5,List tasks,3
+user5,Update task,4
+user5,Filter tasks by status,5
+user5,Dashboard counts,6
+user5,Overdue highlight,7
+user5,Delete task,8
+user5,Register,9
+user5,Sort tasks,10
+user6,Create task,1
+user6,Log in,2
+user6,List tasks,3
+user6,Update task,4
+user6,Filter tasks by status,5
+user6,Overdue highlight,6
+user6,Dashboard counts,7
+user6,Delete task,8
+user6,Sort tasks,9
+user6,Register,10

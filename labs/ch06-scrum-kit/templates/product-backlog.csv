@@ -1,0 +1,17 @@
+id,title,epic,points,priority,ready,status,source
+US-1,Register an account,Accounts,3,1,yes,todo,FR-1
+US-2,Log in and receive a JWT,Accounts,5,2,yes,todo,FR-2
+US-3,Create a task,Tasks,3,3,yes,todo,FR-3
+US-4,List my tasks,Tasks,3,4,yes,todo,FR-4
+US-5,Never see another user's tasks (404 for others),Accounts,5,5,yes,todo,FR-6
+US-6,Filter my tasks by status,Tasks,2,6,yes,todo,FR-4
+US-7,Update one of my tasks,Tasks,3,7,yes,todo,FR-5
+US-8,Delete one of my tasks,Tasks,2,8,yes,todo,FR-5
+US-9,Sort my tasks by due date or created date,Tasks,2,9,yes,todo,FR-4
+US-10,See task counts by status on a dashboard,Dashboard,5,10,yes,todo,FR-7
+US-11,See overdue tasks highlighted on the dashboard,Dashboard,3,11,yes,todo,FR-7
+TS-1,Every API error uses one JSON shape,Platform,3,12,yes,todo,NFR-2
+TS-2,Health endpoint and structured logs,Platform,2,13,yes,todo,NFR-4
+TS-3,docker compose up runs the whole stack,Platform,5,14,yes,todo,NFR-5
+TS-4,Task list p95 under 300 ms for 1000 tasks,Platform,8,15,no,todo,NFR-6
+EP-1,Deploy to AWS with Terraform,Platform,13,16,no,todo,Chapter 17

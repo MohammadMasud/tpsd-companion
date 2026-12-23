@@ -1,0 +1,5 @@
+# Full lab (Spark). PySpark needs Java 17 (or 11/21) on PATH.
+pyspark==3.5.4
+pytest>=8
+# notebook support
+jupyterlab>=4

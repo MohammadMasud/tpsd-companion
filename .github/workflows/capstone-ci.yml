@@ -1,0 +1,155 @@
+# CI for the TPSD capstone (Task Manager). The workflow lives at the repo root; the app lives in capstone/.
+# Book: Ch 1, Step 6 "Prompt (CI/CD Pipeline)"; Ch 9 (CI quality gates).
+# Quality gates: backend tests + JaCoCo >= 70% (enforced by `mvn verify`), frontend lint + tests + build,
+# and Docker images are built only after both test jobs pass. Nothing is pushed or deployed here.
+name: capstone-ci
+
+on:
+  push:
+    paths:
+      - "capstone/**"
+      - ".github/workflows/capstone-ci.yml"
+  pull_request:
+    paths:
+      - "capstone/**"
+      - ".github/workflows/capstone-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Java 21, Maven verify + JaCoCo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: capstone/backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: capstone/backend/pom.xml
+
+      # Runs unit, MockMvc and Testcontainers tests (Docker is available on ubuntu-latest),
+      # then the JaCoCo report and coverage check.
+      - name: Build and test
+        run: mvn -B -ntp verify
+
+      - name: Upload JaCoCo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: capstone/backend/target/site/jacoco/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: capstone/backend/target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  frontend:
+    name: Frontend (Node 20, lint + test + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: capstone/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: capstone/frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test -- --run
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload SPA build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: capstone/frontend/dist/
+          retention-days: 7
+
+  docker:
+    name: Docker images (build only)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: capstone/backend
+          push: false
+          tags: taskmanager-backend:${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: capstone/frontend
+          push: false
+          tags: taskmanager-frontend:${{ github.sha }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  compose-and-iac:
+    name: Compose config + Terraform validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: capstone
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker compose config
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: terraform fmt + validate (no AWS credentials needed)
+        working-directory: capstone/infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
