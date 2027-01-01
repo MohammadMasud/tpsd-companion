@@ -53,9 +53,9 @@ This repository turns that map into practice. The capstone is built the way Chap
 ## The companion repos for the author's books
 All three books are on the [author's Amazon page](https://www.amazon.com/stores/Mohammad-Masud/author/B07HMTTY23).
 
-- [**tpsd-companion**](https://github.com/MohammadMasud/tpsd-companion): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers. [Book on Amazon](https://www.amazon.com/dp/B0GYK377X5)
-- [**tsdm-companion**](https://github.com/MohammadMasud/tsdm-companion): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers. [Book on Amazon](https://www.amazon.com/dp/B0BQY1RNNW)
-- [**c2mc-companion**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization. [Book on Amazon](https://www.amazon.com/dp/B0HYJ7FK97)
+- [**tpsd-companion**](https://github.com/MohammadMasud/tpsd-companion): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers. [Kindle on Amazon](https://www.amazon.com/dp/B0GYK377X5)
+- [**tsdm-companion**](https://github.com/MohammadMasud/tsdm-companion): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers. [Kindle on Amazon](https://www.amazon.com/dp/B0BRMJH4PL)
+- [**c2mc-companion**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization. [Kindle on Amazon](https://www.amazon.com/dp/B0HYJS5N69)
 
 ## License
 
