@@ -3,6 +3,16 @@
 This repository holds the code that goes with **Transitioning into Professional Software Development, AI Edition** by Mohammad Masud.
 The book gives you the map, and this repo is where you practice it.
 
+## About the book
+
+*Transitioning into Professional Software Development (AI Edition)* is about the distance between finishing a computer science degree and working as a professional software engineer. The author describes that distance as a river between two cities. The book is the bridge. It doesn't teach syntax. It gives a map of what professional teams actually do, and of where to find current, reliable knowledge on each topic.
+
+This edition opens with the biggest change the field has seen: **agentic development**. GenAI has merged the old roles of developer, business analyst, QA engineer and architect into one broader role, supported by AI agents. So the book's new starting point is the developer as an *orchestrator*. You think in systems, communicate intent through **prompt engineering**, explore quickly with **vibe coding**, and bring discipline with **Spec Driven Development**, which the author calls the modern form of the Model Driven Development he practised with UML two decades ago, this time written in natural language. A full project walkthrough builds and deploys a production-style application with specialized agents for architecture, backend, frontend, QA, DevOps and review. The rule throughout: define clearly, prompt effectively, iterate intelligently, validate rigorously.
+
+The rest of the book covers the foundations an agent can't replace: how teams work and why unit tests should be written alongside the code; programming paradigms, development environments and Git; waterfall, agile, Scrum, XP, TDD and design thinking, with myths separated from truths; a deep dive into Scrum's roles, artifacts and ceremonies; and professional frameworks such as Spring and React. It also covers software quality, including the author's own **risk-weighted, change-oriented and usage-driven testing** strategies and the **Software Confidence Index**; CI/CD, cloud and DevOps; requirement analysis, **requirement triangulation** and estimation models; architecture, design patterns and UML; secure development; databases and big data; a first look at machine learning and quantum computing; and the craft and ethics of the profession.
+
+This repository turns that map into practice. The capstone is built the way Chapter 1 teaches, and each chapter has a lab.
+
 ## What's inside
 
 | Folder | What it is | Book chapters |
@@ -37,6 +47,11 @@ The book gives you the map, and this repo is where you practice it.
 - Node.js 20 or later for the capstone frontend.
 - Python 3.10 or later for the tool and data labs.
 - Optional: a devcontainer or GitHub Codespaces (see `.devcontainer/`).
+
+## The companion repos for the author's books
+- [**TPSD**](https://github.com/MohammadMasud/TPSD): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers.
+- [**TSDM**](https://github.com/MohammadMasud/TSDM): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers.
+- [**C2MC**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization.
 
 ## License
 
