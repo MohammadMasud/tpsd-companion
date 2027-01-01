@@ -49,9 +49,9 @@ This repository turns that map into practice. The capstone is built the way Chap
 - Optional: a devcontainer or GitHub Codespaces (see `.devcontainer/`).
 
 ## The companion repos for the author's books
-- [**TPSD**](https://github.com/MohammadMasud/TPSD): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers.
-- [**TSDM**](https://github.com/MohammadMasud/TSDM): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers.
-- [**C2MC**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization.
+- [**tpsd-companion**](https://github.com/MohammadMasud/tpsd-companion): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers.
+- [**tsdm-companion**](https://github.com/MohammadMasud/tsdm-companion): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers.
+- [**c2mc-companion**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization.
 
 ## License
 
