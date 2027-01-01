@@ -5,6 +5,8 @@ The book gives you the map, and this repo is where you practice it.
 
 ## About the book
 
+📖 **Get the book on Amazon:** see all of Mohammad Masud's books on the [Amazon author page](https://www.amazon.com/stores/Mohammad-Masud/author/B07HMTTY23).
+
 *Transitioning into Professional Software Development (AI Edition)* is about the distance between finishing a computer science degree and working as a professional software engineer. The author describes that distance as a river between two cities. The book is the bridge. It doesn't teach syntax. It gives a map of what professional teams actually do, and of where to find current, reliable knowledge on each topic.
 
 This edition opens with the biggest change the field has seen: **agentic development**. GenAI has merged the old roles of developer, business analyst, QA engineer and architect into one broader role, supported by AI agents. So the book's new starting point is the developer as an *orchestrator*. You think in systems, communicate intent through **prompt engineering**, explore quickly with **vibe coding**, and bring discipline with **Spec Driven Development**, which the author calls the modern form of the Model Driven Development he practised with UML two decades ago, this time written in natural language. A full project walkthrough builds and deploys a production-style application with specialized agents for architecture, backend, frontend, QA, DevOps and review. The rule throughout: define clearly, prompt effectively, iterate intelligently, validate rigorously.
@@ -49,6 +51,8 @@ This repository turns that map into practice. The capstone is built the way Chap
 - Optional: a devcontainer or GitHub Codespaces (see `.devcontainer/`).
 
 ## The companion repos for the author's books
+All three books are on the [author's Amazon page](https://www.amazon.com/stores/Mohammad-Masud/author/B07HMTTY23).
+
 - [**tpsd-companion**](https://github.com/MohammadMasud/tpsd-companion): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers.
 - [**tsdm-companion**](https://github.com/MohammadMasud/tsdm-companion): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers.
 - [**c2mc-companion**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization.
