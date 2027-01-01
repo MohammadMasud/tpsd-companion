@@ -5,7 +5,7 @@ The book gives you the map, and this repo is where you practice it.
 
 ## About the book
 
-📖 **Get the book on Amazon:** [Kindle edition](https://www.amazon.com/dp/B0GYK377X5). Other formats are on the product page and the [author page](https://www.amazon.com/stores/Mohammad-Masud/author/B07HMTTY23).
+📖 **Get the book on Amazon:** [Kindle edition](https://www.amazon.com/dp/B0GYK377X5).
 
 *Transitioning into Professional Software Development (AI Edition)* is about the distance between finishing a computer science degree and working as a professional software engineer. The author describes that distance as a river between two cities. The book is the bridge. It doesn't teach syntax. It gives a map of what professional teams actually do, and of where to find current, reliable knowledge on each topic.
 
@@ -51,8 +51,6 @@ This repository turns that map into practice. The capstone is built the way Chap
 - Optional: a devcontainer or GitHub Codespaces (see `.devcontainer/`).
 
 ## The companion repos for the author's books
-All three books are on the [author's Amazon page](https://www.amazon.com/stores/Mohammad-Masud/author/B07HMTTY23).
-
 - [**tpsd-companion**](https://github.com/MohammadMasud/tpsd-companion): hands-on projects for *Transitioning into Professional Software Development (AI Edition)*, for developers starting their careers. [Kindle on Amazon](https://www.amazon.com/dp/B0GYK377X5)
 - [**tsdm-companion**](https://github.com/MohammadMasud/tsdm-companion): AI management companions for *Transitioning into a Software Development Manager*, for engineers becoming managers. [Kindle on Amazon](https://www.amazon.com/dp/B0BRMJH4PL)
 - [**c2mc-companion**](https://github.com/MohammadMasud/c2mc-companion): AI transformation companions for *Chaos to a Managed Chaos*, for leaders transforming a software organization. [Kindle on Amazon](https://www.amazon.com/dp/B0HYJS5N69)
